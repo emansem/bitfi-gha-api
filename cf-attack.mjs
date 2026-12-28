@@ -1,43 +1,45 @@
 const DURATION_MS = Number(process.env.DURATION_MS || 900000);
-const CONCURRENCY = Number(process.env.CONCURRENCY || 100);
-const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 12000);
+const CONCURRENCY = Number(process.env.CONCURRENCY || 110);
+const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 15000);
 const SHARD = Number((process.argv.includes('--shard') ? process.argv[process.argv.indexOf('--shard') + 1] : 0));
 const HOSTS = ['https://bitfifinance.com', 'https://bitfi-web.onrender.com'];
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const stats = { sent: 0, s200: 0, s404: 0, s301: 0, s429: 0, s5xx: 0, s4xx: 0, err: 0, to: 0, cache: {}, vis: {}, visLat: [] };
+const BIG = JSON.stringify({ d: 'A'.repeat(1047900) });
+const stats = { sent: 0, s200: 0, s404: 0, s301: 0, s429: 0, s5xx: 0, s4xx: 0, err: 0, to: 0, cache: {}, bodyTo: 0, bodySent: 0, vis: {}, visLat: [] };
 const visSamples = []; const errSamples = [];
 let stop = false; const t0 = Date.now();
 const rnd = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-async function one(id) {
-  const r = Math.random(); const host = Math.random() < 0.75 ? HOSTS[0] : HOSTS[1];
-  let url, method = 'GET', body;
-  let vis = false;
-  if (r < 0.50) { url = host + '/__cfb_' + SHARD + '_' + rnd(); }
-  else if (r < 0.68) { url = 'https://bitfifinance.com/signup'; vis = true; }
-  else if (r < 0.76) { url = 'https://bitfifinance.com/'; vis = true; }
-  else if (r < 0.82) { url = 'https://bitfifinance.com/login'; vis = true; }
-  else if (r < 0.90) { url = (Math.random() < 0.5 ? 'https://bitfifinance.com' : host) + '/__body_' + SHARD + '_' + rnd(); method = 'POST'; body = JSON.stringify({ d: 'A'.repeat(Math.floor(Math.random() * 1048000) + 5000) }); }
-  else if (r < 0.96) { url = (Math.random() < 0.5 ? 'https://bitfifinance.com' : host) + '/__js_' + SHARD + '_' + rnd() + '.js'; }
+async function one() {
+  const r = Math.random(); const host = Math.random() < 0.55 ? HOSTS[0] : HOSTS[1];
+  let url, method = 'GET', body; let vis = false, isBig = false;
+  if (r < 0.20) { url = host + '/__cfb_' + SHARD + '_' + rnd(); }
+  else if (r < 0.36) { url = host + '/__body_' + SHARD + '_' + rnd(); method = 'POST'; body = BIG; isBig = true; }
+  else if (r < 0.52) { url = (Math.random() < 0.6 ? 'https://bitfifinance.com' : host) + (Math.random() < 0.5 ? '/signup' : '/'); method = 'POST'; body = BIG; isBig = true; }
+  else if (r < 0.64) { url = 'https://bitfifinance.com/signup'; vis = true; }
+  else if (r < 0.72) { url = 'https://bitfifinance.com/'; vis = true; }
+  else if (r < 0.78) { url = 'https://bitfifinance.com/login'; vis = true; }
+  else if (r < 0.87) { url = host + '/__js_' + SHARD + '_' + rnd() + '.js'; }
+  else if (r < 0.93) { url = host + '/__pe_' + SHARD + '_' + rnd(); method = 'POST'; body = ''; }
   else { url = 'https://www.bitfifinance.com/signup'; }
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), TIMEOUT_MS);
   const st = performance.now();
   try {
     const headers = { 'user-agent': UA, 'accept': vis ? 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' : '*/*', 'accept-language': 'en-US,en;q=0.9' };
-    if (body) headers['content-type'] = 'application/json';
+    if (body !== undefined) headers['content-type'] = 'application/json';
     const res = await fetch(url, { method, headers, body, redirect: 'manual', signal: ac.signal });
     const dt = performance.now() - st; clearTimeout(tm);
     const cs = res.headers.get('cf-cache-status') || '-'; const mit = res.headers.get('cf-mitigated') || '';
-    let txt = ''; if (vis && res.status !== 206) { try { txt = (await res.text()).slice(0, 120); } catch {} } else { try { await res.arrayBuffer(); } catch {} }
-    stats.sent++; stats.cache[cs] = (stats.cache[cs] || 0) + 1;
-    if (res.status === 200) stats.s200++; else if (res.status === 404) stats.s404++; else if (res.status === 301) stats.s301++; else if (res.status === 429) stats.s429++; else if (res.status >= 500) { stats.s5xx++; if (errSamples.length < 40) errSamples.push({ t: new Date().toISOString(), shard: SHARD, url, status: res.status, cs, mit, ms: Math.round(dt) }); } else stats.s4xx++;
-    if (vis) { const k = url.replace('https://bitfifinance.com', ''); stats.vis[k] = stats.vis[k] || { n: 0, ok: 0, s5xx: 0, s429: 0, exp: 0, miss: 0, maxMs: 0 }; const v = stats.vis[k]; v.n++; if (res.status === 200) v.ok++; if (res.status >= 500) v.s5xx++; if (res.status === 429) v.s429++; if (cs === 'EXPIRED') v.exp++; if (cs === 'MISS') v.miss++; if (dt > v.maxMs) v.maxMs = Math.round(dt); stats.visLat.push(Math.round(dt)); if (visSamples.length < 200 && (res.status !== 200 || dt > 3000 || cs !== 'HIT')) visSamples.push({ t: new Date().toISOString(), shard: SHARD, path: k, status: res.status, cs, mit, ms: Math.round(dt) }); }
-  } catch (e) { clearTimeout(tm); stats.sent++; if (e && (e.name === 'AbortError' || /abort|timeout/i.test(String(e)))) stats.to++; else stats.err++; }
+    if (vis && res.status === 200) { try { await res.arrayBuffer(); } catch {} } else { try { await res.arrayBuffer(); } catch {} }
+    stats.sent++; stats.cache[cs] = (stats.cache[cs] || 0) + 1; if (isBig) stats.bodySent++;
+    if (res.status === 200) stats.s200++; else if (res.status === 404) stats.s404++; else if (res.status === 301) stats.s301++; else if (res.status === 429) stats.s429++; else if (res.status >= 500) { stats.s5xx++; if (errSamples.length < 50) errSamples.push({ t: new Date().toISOString(), shard: SHARD, url, status: res.status, cs, mit, ms: Math.round(dt) }); } else stats.s4xx++;
+    if (vis) { const k = url.replace('https://bitfifinance.com', ''); stats.vis[k] = stats.vis[k] || { n: 0, ok: 0, s5xx: 0, s429: 0, exp: 0, miss: 0, maxMs: 0 }; const v = stats.vis[k]; v.n++; if (res.status === 200) v.ok++; if (res.status >= 500) v.s5xx++; if (res.status === 429) v.s429++; if (cs === 'EXPIRED') v.exp++; if (cs === 'MISS') v.miss++; if (dt > v.maxMs) v.maxMs = Math.round(dt); stats.visLat.push(Math.round(dt)); if (visSamples.length < 300 && (res.status !== 200 || dt > 3000 || cs === 'EXPIRED')) visSamples.push({ t: new Date().toISOString(), shard: SHARD, path: k, status: res.status, cs, mit, ms: Math.round(dt) }); }
+  } catch (e) { clearTimeout(tm); stats.sent++; if (isBig) { stats.bodySent++; stats.bodyTo++; } if (e && (e.name === 'AbortError' || /abort|timeout/i.test(String(e)))) stats.to++; else stats.err++; }
 }
 async function worker() { while (!stop) await one(); }
 async function main() {
   const iv = setInterval(() => {
     const lat = stats.visLat.slice(-500).sort((a, b) => a - b);
-    console.log(JSON.stringify({ t: new Date().toISOString(), shard: SHARD, sec: Math.round((Date.now() - t0) / 1000), sent: stats.sent, s200: stats.s200, s404: stats.s404, s301: stats.s301, s429: stats.s429, s5xx: stats.s5xx, s4xx: stats.s4xx, err: stats.err, to: stats.to, cache: stats.cache, vis: stats.vis, visP50: lat[Math.floor(lat.length * 0.5)] || 0, visP95: lat[Math.floor(lat.length * 0.95)] || 0, rps: Math.round(stats.sent / ((Date.now() - t0) / 1000)) }));
+    console.log(JSON.stringify({ t: new Date().toISOString(), shard: SHARD, sec: Math.round((Date.now() - t0) / 1000), sent: stats.sent, s200: stats.s200, s404: stats.s404, s301: stats.s301, s429: stats.s429, s5xx: stats.s5xx, s4xx: stats.s4xx, err: stats.err, to: stats.to, bodySent: stats.bodySent, bodyTo: stats.bodyTo, cache: stats.cache, vis: stats.vis, visP50: lat[Math.floor(lat.length * 0.5)] || 0, visP95: lat[Math.floor(lat.length * 0.95)] || 0, rps: Math.round(stats.sent / ((Date.now() - t0) / 1000)) }));
     const e = errSamples.splice(0, errSamples.length); if (e.length) for (const x of e) console.log('ERR5XX ' + JSON.stringify(x));
     const v = visSamples.splice(0, 30); for (const x of v) console.log('VIS ' + JSON.stringify(x));
   }, 15000);
